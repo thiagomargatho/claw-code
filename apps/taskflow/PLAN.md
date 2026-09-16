@@ -101,9 +101,9 @@ Grafo dirigido acíclico em `task_dependencies`, com detecção de ciclo na cria
 Ao mover uma tarefa para `concluida` com dependências abertas, a API responde `409` com a
 lista de bloqueadores; o front mostra um diálogo "concluir mesmo assim?".
 
-**Decisão a confirmar:** bloquear de verdade ou apenas alertar. Minha recomendação é
-**alertar e permitir override**, registrando o override no histórico — bloqueio rígido tende
-a fazer a equipe abandonar o campo de dependência. Configurável por workspace na v2.
+**Decisão confirmada:** **alertar e permitir override**, registrando o override em
+`task_activity` (ação `dependency_override`, com a lista de bloqueadores ignorados). Bloqueio
+rígido tende a fazer a equipe abandonar o campo de dependência. Configurável por workspace na v2.
 
 ### 3.3 Visibilidade granular (o requisito mais delicado)
 O conjunto visível para um usuário `U` é:
@@ -116,12 +116,13 @@ dashboard, exportação e webhooks. Se o filtro for reimplementado por endpoint,
 mais tarde um deles vaza. Há um teste de suíte que percorre todas as rotas de leitura e falha
 se alguma retornar tarefa fora do conjunto permitido.
 
-Casos de borda e o que proponho:
+Casos de borda — **regras confirmadas**:
 - **Subtarefa de pai visível, com responsável não visível** → oculta (o vazamento seria pelo título).
 - **Dependência apontando para tarefa não visível** → mostrada como "Tarefa restrita", sem título.
 - **Tarefa sem responsável** → visível para o criador e para admins.
-
-Confirme se concorda; qualquer uma dessas regras é trivial de inverter agora e cara depois.
+- **Grants não são transitivos:** se A vê B e B vê C, A **não** vê C. `grants(U)` é sempre a
+  consulta direta em `visibility_grants` por `viewer_user_id = U`, sem fecho transitivo — o que
+  mantém as permissões auditáveis linha a linha e a query em um único JOIN.
 
 ---
 
@@ -201,24 +202,30 @@ recorrência, tags, prioridade, dark mode. Todos entram na v2/v3 sem migração 
 
 ---
 
-## 8. Decisões que preciso confirmar antes de codar
+## 8. Decisões
 
-1. **Dependências:** alertar com override (minha recomendação) ou bloquear de forma rígida?
-2. **Visibilidade — casos de borda:** concorda com as três regras propostas em §3.3
-   (subtarefa oculta, dependência mascarada, tarefa sem responsável visível ao criador)?
-3. **Grants são transitivos?** Se A vê B e B vê C, A vê C? Minha recomendação é **não** —
-   transitividade torna as permissões imprevisíveis de auditar.
+### Confirmadas (2026-09-16) — valem para a implementação da v1
+1. **Dependências:** alertar com override, registrando o override no histórico. Sem bloqueio rígido.
+2. **Visibilidade — casos de borda:** as três regras de §3.3 estão aprovadas como escritas.
+3. **Grants não são transitivos.**
+
+### Ainda abertas (não travam a v1)
 4. **Timeline semanal (2.6):** as tarefas precisam de horário de execução (blocos de hora)
    ou basta distribuí-las pelo dia do prazo? Isso define se entram colunas de agendamento.
+   Necessária antes da fase 2.6.
 5. **Notificações (v3):** SMTP próprio, serviço externo, ou só Telegram/webhook via n8n?
-
-Nenhuma dessas trava o início da v1 — 1 a 3 precisam de resposta antes da fase 1.5/1.6,
-e 4 e 5 só na v2/v3.
+   Necessária antes da fase 3.6.
 
 ---
 
-## 9. Próximo passo sugerido
+## 9. Estado da execução
 
-Aprovado o plano (com os ajustes que você quiser), começo pela fase **1.1 — Fundação**:
-estrutura de pastas, `docker-compose.yml`, `.env.example`, Alembic e healthcheck — um PR
-pequeno que já sobe com um comando e serve de base para todo o resto.
+- [x] Plano aprovado; decisões 1–3 confirmadas.
+- [x] **Fase 1.1 — Fundação:** estrutura de pastas, Docker Compose, `.env.example`, Alembic,
+      healthchecks e README de deploy.
+- [ ] Fase 1.2 — Auth e usuários (próxima).
+
+**Nota de CI:** o workflow `rust-ci.yml` só dispara em `rust/**`, `docs/**` e nos documentos de
+raiz — `apps/**` está fora do filtro, então o TaskFlow não aciona nem quebra o pipeline atual.
+Um workflow próprio (`taskflow-ci.yml`: ruff + pytest + build do frontend) entra junto com a
+fase 1.2, quando já houver lógica de negócio a proteger.

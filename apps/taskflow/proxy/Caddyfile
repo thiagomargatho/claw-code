@@ -1,0 +1,25 @@
+{
+	admin off
+	# O TLS fica a cargo do Tailscale (`tailscale serve`) ou de um proxy externo.
+	# Ver README, seção "Acesso remoto".
+	auto_https off
+}
+
+:80 {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	@api path /api/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
