@@ -189,7 +189,21 @@ recorrência, tags, prioridade, dark mode. Todos entram na v2/v3 sem migração 
 
 ---
 
-## 7. Transversal (em todas as fases)
+## 7. Identidade visual
+
+Paleta retrô de contraste quente × frio, documentada em
+[`docs/paleta.md`](./docs/paleta.md): creme e ameixa como base, petróleo como
+ação, e vermelho reservado para urgência de prazo — não para status. Os tokens
+vivem em `frontend/src/index.css` e são expostos ao Tailwind via `@theme`; telas
+novas usam os tokens, nunca um hex literal, porque um literal só resolve em um
+dos dois temas.
+
+O protótipo navegável da interface v1 está em
+[`docs/prototipo-v1.html`](./docs/prototipo-v1.html).
+
+---
+
+## 8. Transversal (em todas as fases)
 
 - **Segurança:** Argon2id, rate limit no login, rotação de refresh token, CORS restrito,
   headers de segurança no Caddy, segredos só via `.env` (nunca commitados).
@@ -202,7 +216,7 @@ recorrência, tags, prioridade, dark mode. Todos entram na v2/v3 sem migração 
 
 ---
 
-## 8. Decisões
+## 9. Decisões
 
 ### Confirmadas (2026-09-16) — valem para a implementação da v1
 1. **Dependências:** alertar com override, registrando o override no histórico. Sem bloqueio rígido.
@@ -218,7 +232,7 @@ recorrência, tags, prioridade, dark mode. Todos entram na v2/v3 sem migração 
 
 ---
 
-## 9. Estado da execução
+## 10. Estado da execução
 
 - [x] Plano aprovado; decisões 1–3 confirmadas.
 - [x] **Fase 1.1 — Fundação:** estrutura de pastas, Docker Compose, `.env.example`, Alembic,

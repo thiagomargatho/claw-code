@@ -1,10 +1,170 @@
 @import 'tailwindcss';
 
+/* ---------------------------------------------------------------------------
+   Paleta TaskFlow — retrô, contraste quente x frio.
+   Os 8 tons da referência são a fonte da identidade. As variantes -fill / -soft
+   são tons da MESMA matiz, derivados apenas para o texto alcançar contraste
+   legível sobre creme (claro) e ameixa (escuro).
+
+     #D92C1D vermelho   #F08B5A salmão    #D7B299 bege     #F1F1DB creme
+     #88C2C1 verde-água #53C0CE turquesa  #19819C petróleo #5E4253 ameixa
+
+   Convenção: --tf-<papel>       cor de TEXTO (contraste garantido)
+              --tf-<papel>-fill  cor de PREENCHIMENTO / borda (o tom vivo)
+              --tf-<papel>-soft  fundo de realce
+   --------------------------------------------------------------------------- */
 :root {
+  --tf-ground: #e7e5cb;
+  --tf-surface: #f1f1db;
+  --tf-surface-2: #e0ddbf;
+  --tf-ink: #4a3343;
+  --tf-muted: #7a6472;
+  --tf-faint: #93818d;
+  --tf-line: #d3cfaf;
+
+  --tf-accent: #115c6f;
+  --tf-accent-fill: #19819c;
+  --tf-accent-soft: #cfe6eb;
+  --tf-on-accent: #f1f1db;
+
+  --tf-danger: #a82316;
+  --tf-danger-fill: #d92c1d;
+  --tf-danger-soft: #f6dad4;
+
+  --tf-warn: #8f430f;
+  --tf-warn-fill: #f08b5a;
+  --tf-warn-soft: #fae1cf;
+
+  --tf-ok: #2b6663;
+  --tf-ok-fill: #88c2c1;
+  --tf-ok-soft: #daebe9;
+
+  --tf-blocked: #5e4253;
+  --tf-blocked-fill: #5e4253;
+  --tf-blocked-soft: #e5dbe1;
+
+  --tf-neutral: #74553f;
+  --tf-neutral-soft: #ebdccc;
+
   color-scheme: light dark;
 }
 
+/* No escuro os papéis se invertem: o creme vira texto, a ameixa vira fundo.
+   O contraste quente x frio da referência se mantém. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --tf-ground: #221821;
+    --tf-surface: #2e212b;
+    --tf-surface-2: #3a2b35;
+    --tf-ink: #f1f1db;
+    --tf-muted: #bcaab4;
+    --tf-faint: #94828d;
+    --tf-line: #47353f;
+
+    --tf-accent: #7fd3dd;
+    --tf-accent-fill: #53c0ce;
+    --tf-accent-soft: #1b3f49;
+    --tf-on-accent: #10262d;
+
+    --tf-danger: #f08a79;
+    --tf-danger-fill: #e8604f;
+    --tf-danger-soft: #43211c;
+
+    --tf-warn: #f3a379;
+    --tf-warn-fill: #f08b5a;
+    --tf-warn-soft: #43281a;
+
+    --tf-ok: #a1d3d2;
+    --tf-ok-fill: #88c2c1;
+    --tf-ok-soft: #203937;
+
+    --tf-blocked: #cbafc2;
+    --tf-blocked-fill: #b99bae;
+    --tf-blocked-soft: #382833;
+
+    --tf-neutral: #d0b49a;
+    --tf-neutral-soft: #3c2e26;
+  }
+}
+
+:root[data-theme='dark'] {
+  --tf-ground: #221821;
+  --tf-surface: #2e212b;
+  --tf-surface-2: #3a2b35;
+  --tf-ink: #f1f1db;
+  --tf-muted: #bcaab4;
+  --tf-faint: #94828d;
+  --tf-line: #47353f;
+
+  --tf-accent: #7fd3dd;
+  --tf-accent-fill: #53c0ce;
+  --tf-accent-soft: #1b3f49;
+  --tf-on-accent: #10262d;
+
+  --tf-danger: #f08a79;
+  --tf-danger-fill: #e8604f;
+  --tf-danger-soft: #43211c;
+
+  --tf-warn: #f3a379;
+  --tf-warn-fill: #f08b5a;
+  --tf-warn-soft: #43281a;
+
+  --tf-ok: #a1d3d2;
+  --tf-ok-fill: #88c2c1;
+  --tf-ok-soft: #203937;
+
+  --tf-blocked: #cbafc2;
+  --tf-blocked-fill: #b99bae;
+  --tf-blocked-soft: #382833;
+
+  --tf-neutral: #d0b49a;
+  --tf-neutral-soft: #3c2e26;
+}
+
+/* Expõe os tokens ao Tailwind: bg-surface, text-danger, border-line, etc.
+   Apontam para as custom properties, então trocar de tema em runtime funciona
+   sem recompilar as classes. */
+@theme {
+  --color-ground: var(--tf-ground);
+  --color-surface: var(--tf-surface);
+  --color-surface-2: var(--tf-surface-2);
+  --color-ink: var(--tf-ink);
+  --color-muted: var(--tf-muted);
+  --color-faint: var(--tf-faint);
+  --color-line: var(--tf-line);
+
+  --color-accent: var(--tf-accent);
+  --color-accent-fill: var(--tf-accent-fill);
+  --color-accent-soft: var(--tf-accent-soft);
+  --color-on-accent: var(--tf-on-accent);
+
+  --color-danger: var(--tf-danger);
+  --color-danger-fill: var(--tf-danger-fill);
+  --color-danger-soft: var(--tf-danger-soft);
+
+  --color-warn: var(--tf-warn);
+  --color-warn-fill: var(--tf-warn-fill);
+  --color-warn-soft: var(--tf-warn-soft);
+
+  --color-ok: var(--tf-ok);
+  --color-ok-fill: var(--tf-ok-fill);
+  --color-ok-soft: var(--tf-ok-soft);
+
+  --color-blocked: var(--tf-blocked);
+  --color-blocked-fill: var(--tf-blocked-fill);
+  --color-blocked-soft: var(--tf-blocked-soft);
+
+  --color-neutral-ink: var(--tf-neutral);
+  --color-neutral-soft: var(--tf-neutral-soft);
+
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
 body {
+  background: var(--tf-ground);
+  color: var(--tf-ink);
   /* Respeita a área segura do iOS — a equipe usa muito no celular. */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);

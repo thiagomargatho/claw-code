@@ -2,23 +2,41 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
   :root {
-    --ground: #f4f2ee;
-    --surface: #ffffff;
-    --surface-2: #eeebe4;
-    --ink: #1a1d21;
-    --muted: #6b6f76;
-    --faint: #93969c;
-    --line: #e0dbd3;
-    --accent: #1d4e6f;
-    --accent-soft: #dde8ef;
-    --danger: #b3402f;
-    --danger-soft: #f7e3df;
-    --warn: #8a6111;
-    --warn-soft: #f6ecd8;
-    --ok: #2e6f4e;
-    --ok-soft: #dfeee6;
-    --blocked: #6b4f8a;
-    --blocked-soft: #ebe4f3;
+    /* Paleta retrô quente x frio. Os 8 tons da referência são a fonte da
+       identidade; as variantes -fill / -soft são tons da MESMA matiz,
+       derivados só para o texto alcançar contraste legível. */
+    --ground: #E7E5CB;
+    --surface: #F1F1DB;
+    --surface-2: #E0DDBF;
+    --ink: #4A3343;
+    --muted: #7A6472;
+    --faint: #93818D;
+    --line: #D3CFAF;
+
+    --accent: #115C6F;
+    --accent-fill: #19819C;
+    --accent-soft: #CFE6EB;
+    --on-accent: #F1F1DB;
+
+    --danger: #A82316;
+    --danger-fill: #D92C1D;
+    --danger-soft: #F6DAD4;
+
+    --warn: #8F430F;
+    --warn-fill: #F08B5A;
+    --warn-soft: #FAE1CF;
+
+    --ok: #2B6663;
+    --ok-fill: #88C2C1;
+    --ok-soft: #DAEBE9;
+
+    --blocked: #5E4253;
+    --blocked-fill: #5E4253;
+    --blocked-soft: #E5DBE1;
+
+    --neutral: #74553F;
+    --neutral-soft: #EBDCCC;
+
     --radius: 10px;
     --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
     --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
@@ -27,44 +45,72 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --ground: #15181b;
-      --surface: #1d2126;
-      --surface-2: #252a30;
-      --ink: #e8e6e2;
-      --muted: #9aa0a8;
-      --faint: #767c84;
-      --line: #2f353c;
-      --accent: #74a9c9;
-      --accent-soft: #1e3140;
-      --danger: #e08574;
-      --danger-soft: #3b241f;
-      --warn: #d6ab5c;
-      --warn-soft: #362c17;
-      --ok: #73bb95;
-      --ok-soft: #1c3128;
-      --blocked: #b295d0;
-      --blocked-soft: #2c2438;
+    --ground: #221821;
+    --surface: #2E212B;
+    --surface-2: #3A2B35;
+    --ink: #F1F1DB;
+    --muted: #BCAAB4;
+    --faint: #94828D;
+    --line: #47353F;
+
+    --accent: #7FD3DD;
+    --accent-fill: #53C0CE;
+    --accent-soft: #1B3F49;
+    --on-accent: #10262D;
+
+    --danger: #F08A79;
+    --danger-fill: #E8604F;
+    --danger-soft: #43211C;
+
+    --warn: #F3A379;
+    --warn-fill: #F08B5A;
+    --warn-soft: #43281A;
+
+    --ok: #A1D3D2;
+    --ok-fill: #88C2C1;
+    --ok-soft: #203937;
+
+    --blocked: #CBAFC2;
+    --blocked-fill: #B99BAE;
+    --blocked-soft: #382833;
+
+    --neutral: #D0B49A;
+    --neutral-soft: #3C2E26;
     }
   }
 
   :root[data-theme="dark"] {
-    --ground: #15181b;
-    --surface: #1d2126;
-    --surface-2: #252a30;
-    --ink: #e8e6e2;
-    --muted: #9aa0a8;
-    --faint: #767c84;
-    --line: #2f353c;
-    --accent: #74a9c9;
-    --accent-soft: #1e3140;
-    --danger: #e08574;
-    --danger-soft: #3b241f;
-    --warn: #d6ab5c;
-    --warn-soft: #362c17;
-    --ok: #73bb95;
-    --ok-soft: #1c3128;
-    --blocked: #b295d0;
-    --blocked-soft: #2c2438;
+    --ground: #221821;
+    --surface: #2E212B;
+    --surface-2: #3A2B35;
+    --ink: #F1F1DB;
+    --muted: #BCAAB4;
+    --faint: #94828D;
+    --line: #47353F;
+
+    --accent: #7FD3DD;
+    --accent-fill: #53C0CE;
+    --accent-soft: #1B3F49;
+    --on-accent: #10262D;
+
+    --danger: #F08A79;
+    --danger-fill: #E8604F;
+    --danger-soft: #43211C;
+
+    --warn: #F3A379;
+    --warn-fill: #F08B5A;
+    --warn-soft: #43281A;
+
+    --ok: #A1D3D2;
+    --ok-fill: #88C2C1;
+    --ok-soft: #203937;
+
+    --blocked: #CBAFC2;
+    --blocked-fill: #B99BAE;
+    --blocked-soft: #382833;
+
+    --neutral: #D0B49A;
+    --neutral-soft: #3C2E26;
   }
 
   * { box-sizing: border-box; }
@@ -91,7 +137,7 @@
   }
   .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 12px 8px; }
   .brand { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
-  .brand span { color: var(--accent); }
+  .brand span { color: var(--accent-fill); }
   .proto-tag {
     font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--muted);
@@ -119,7 +165,7 @@
     font-size: 13px; color: var(--ink);
   }
   .scope-note strong { font-family: var(--font-display); font-weight: 600; }
-  .scope-note .mark { color: var(--accent); font-weight: 700; flex: none; }
+  .scope-note .mark { color: var(--accent-fill); font-weight: 700; flex: none; }
 
   /* ---------- filtros ---------- */
   .filters { display: flex; gap: 6px; overflow-x: auto; padding-block: 4px 14px; scrollbar-width: none; }
@@ -154,8 +200,8 @@
     left: -11px; top: -4px; bottom: -4px;
     border-left: 1px solid var(--line);
   }
-  .row.overdue { border-left: 3px solid var(--danger); }
-  .row.due-soon { border-left: 3px solid var(--warn); }
+  .row.overdue { border-left: 3px solid var(--danger-fill); }
+  .row.due-soon { border-left: 3px solid var(--warn-fill); }
   .row.done .title { color: var(--muted); text-decoration: line-through; }
 
   .twisty {
@@ -183,7 +229,7 @@
     font-family: var(--font-display); font-size: 10.5px; font-weight: 600;
     letter-spacing: 0.03em; border-radius: 4px; padding: 2px 6px; white-space: nowrap;
   }
-  .pill.s-nao_iniciada { background: var(--surface-2); color: var(--muted); }
+  .pill.s-nao_iniciada { background: var(--neutral-soft); color: var(--neutral); }
   .pill.s-em_andamento { background: var(--accent-soft); color: var(--accent); }
   .pill.s-em_revisao   { background: var(--warn-soft); color: var(--warn); }
   .pill.s-concluida    { background: var(--ok-soft); color: var(--ok); }
@@ -199,7 +245,7 @@
     font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
     border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
   }
-  .dep.unmet { color: var(--danger); border-color: var(--danger); }
+  .dep.unmet { color: var(--danger); border-color: var(--danger-fill); }
 
   .who { display: flex; gap: 3px; flex: none; }
   .av {
@@ -207,7 +253,7 @@
     font-family: var(--font-display); font-size: 10px; font-weight: 700;
     background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
   }
-  .av.me { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  .av.me { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
 
   .rowside { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .nudge { display: flex; gap: 2px; }
@@ -226,7 +272,7 @@
 
   /* ---------- folha de detalhe ---------- */
   .scrim {
-    position: fixed; inset: 0; background: rgba(12, 14, 16, 0.45);
+    position: fixed; inset: 0; background: rgba(34, 24, 33, 0.52);
     z-index: 40; display: grid; align-items: end; justify-items: center;
   }
   .sheet {
@@ -248,8 +294,7 @@
     border-radius: 8px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line);
     background: var(--surface-2); color: var(--ink);
   }
-  button.act.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  :root[data-theme="dark"] button.act.primary, :root:not([data-theme="light"]) button.act.primary { color: #10171c; }
+  button.act.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
   button.act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .warnbox {
@@ -305,7 +350,7 @@
     <h2>O que este protótipo testa</h2>
     <ul>
       <li>Troque <strong>Ver como</strong> e veja a lista mudar: é o controle de visibilidade da fase 1.6 funcionando.</li>
-      <li>Tarefas vencidas ganham barra e data vermelhas; a até 3 dias do prazo, âmbar.</li>
+      <li>Tarefas vencidas ganham barra e data vermelhas; a até 3 dias do prazo, laranja salmão.</li>
       <li>Setas ▲▼ reordenam dentro do mesmo nível — no app real há também arrastar e soltar.</li>
       <li>Abra <em>Iniciar escavação</em> e tente concluir: o aviso de dependência com override auditado aparece.</li>
       <li>O histórico na folha de detalhe só aparece para o admin.</li>
