@@ -237,9 +237,11 @@ O protótipo navegável da interface v1 está em
 - [x] Plano aprovado; decisões 1–3 confirmadas.
 - [x] **Fase 1.1 — Fundação:** estrutura de pastas, Docker Compose, `.env.example`, Alembic,
       healthchecks e README de deploy.
-- [ ] Fase 1.2 — Auth e usuários (próxima).
+- [x] **Fase 1.2 — Auth e usuários:** login JWT com refresh rotativo e detecção de reuso,
+      Argon2id, papéis, limite de tentativas, CRUD de usuários restrito ao admin, CLI
+      `create-admin`, e o workflow `taskflow-ci.yml`.
+- [ ] Fase 1.3 — Tarefas: CRUD, tipos cadastráveis, múltiplos responsáveis (próxima).
 
-**Nota de CI:** o workflow `rust-ci.yml` só dispara em `rust/**`, `docs/**` e nos documentos de
-raiz — `apps/**` está fora do filtro, então o TaskFlow não aciona nem quebra o pipeline atual.
-Um workflow próprio (`taskflow-ci.yml`: ruff + pytest + build do frontend) entra junto com a
-fase 1.2, quando já houver lógica de negócio a proteger.
+**Nota de CI:** o `rust-ci.yml` só dispara em `rust/**`, `docs/**` e nos documentos de raiz —
+`apps/**` está fora do filtro, então o TaskFlow tem pipeline próprio (`taskflow-ci.yml`) e não
+interfere no existente.

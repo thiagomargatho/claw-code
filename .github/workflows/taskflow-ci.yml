@@ -1,0 +1,109 @@
+name: TaskFlow CI
+
+on:
+  push:
+    paths:
+      - 'apps/taskflow/**'
+      - '.github/workflows/taskflow-ci.yml'
+  pull_request:
+    paths:
+      - 'apps/taskflow/**'
+      - '.github/workflows/taskflow-ci.yml'
+
+defaults:
+  run:
+    working-directory: apps/taskflow
+
+jobs:
+  backend:
+    name: Backend (ruff + pytest)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: taskflow
+          POSTGRES_PASSWORD: taskflow
+          POSTGRES_DB: taskflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U taskflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: taskflow
+      POSTGRES_DB: taskflow_test
+      # Valor de teste. O segredo de produção vem do .env do servidor.
+      JWT_SECRET: segredo-de-integracao-com-mais-de-32-bytes
+      REFRESH_COOKIE_SECURE: 'false'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        working-directory: apps/taskflow/backend
+        run: pip install -e ".[dev]"
+
+      - name: Lint e formatação
+        working-directory: apps/taskflow/backend
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Migrações aplicam e revertem
+        working-directory: apps/taskflow/backend
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+      - name: Modelos e migrações não divergiram
+        working-directory: apps/taskflow/backend
+        run: alembic check
+
+      - name: Testes
+        working-directory: apps/taskflow/backend
+        run: pytest -q
+
+  frontend:
+    name: Frontend (typecheck + build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/taskflow/frontend/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: apps/taskflow/frontend
+        run: npm ci
+
+      - name: Typecheck e build
+        working-directory: apps/taskflow/frontend
+        run: npm run build
+
+  compose:
+    name: Docker Compose válido
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar compose
+        env:
+          POSTGRES_PASSWORD: validacao
+          JWT_SECRET: segredo-de-validacao-com-mais-de-32-bytes
+        run: docker compose config -q

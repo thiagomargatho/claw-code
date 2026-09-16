@@ -1,7 +1,10 @@
 """Base declarativa compartilhada por todos os modelos.
 
-Os modelos da fase 1.3 em diante são importados aqui para que o autogenerate do
-Alembic enxergue o metadata completo.
+Este módulo não importa os modelos: eles importam `Base` daqui, e fechar o
+ciclo faria a importação estourar dependendo de qual módulo é carregado
+primeiro (foi o que aconteceu ao rodar `python -m app.cli`). Quem precisa do
+metadata completo — o Alembic e os testes — importa `app.models`
+explicitamente.
 """
 
 from sqlalchemy.orm import DeclarativeBase

@@ -5,7 +5,7 @@ from functools import lru_cache
 from typing import Annotated
 from urllib.parse import quote_plus
 
-from pydantic import computed_field, field_validator
+from pydantic import Field, computed_field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -30,6 +30,22 @@ class Settings(BaseSettings):
     # tipo complexo lidos do ambiente. Sem ele, CORS_ORIGINS=a,b estoura na
     # leitura da variável, antes de qualquer validator rodar.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+
+    # Obrigatório e sem padrão: um segredo de fallback em código é um segredo
+    # público. O mínimo de 32 bytes é o que a RFC 7518 §3.2 exige para HS256 —
+    # abaixo disso o PyJWT apenas emite um aviso, que ninguém lê em produção.
+    # Gere com `openssl rand -base64 48`.
+    jwt_secret: str = Field(min_length=32)
+    access_token_ttl_minutes: int = 15
+    refresh_token_ttl_days: int = 7
+    # Cookie do refresh: Secure exige HTTPS, então fica desligável para o acesso
+    # em rede local sem TLS descrito no README.
+    refresh_cookie_name: str = "taskflow_refresh"
+    refresh_cookie_secure: bool = True
+    refresh_cookie_samesite: str = "lax"
+
+    login_max_attempts: int = 8
+    login_window_seconds: int = 300
 
     @field_validator("cors_origins", mode="before")
     @classmethod

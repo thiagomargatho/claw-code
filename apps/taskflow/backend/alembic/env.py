@@ -10,6 +10,9 @@ from logging.config import fileConfig
 from sqlalchemy.ext.asyncio import async_engine_from_config
 from sqlalchemy.pool import NullPool
 
+# Importa o pacote de modelos pelo efeito colateral: sem isto o metadata sai
+# vazio e o autogenerate propõe derrubar todas as tabelas.
+import app.models  # noqa: F401
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
