@@ -1,10 +1,12 @@
 """Configuração da aplicação, carregada de variáveis de ambiente."""
 
+import json
 from functools import lru_cache
+from typing import Annotated
 from urllib.parse import quote_plus
 
 from pydantic import computed_field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -23,14 +25,21 @@ class Settings(BaseSettings):
 
     # Origens liberadas no CORS. Como enviamos o refresh token em cookie,
     # allow_credentials fica ligado e "*" não é aceitável — liste as origens reais.
-    cors_origins: list[str] = ["http://localhost:5173"]
+    #
+    # NoDecode desliga o parse JSON que o pydantic-settings aplica a campos de
+    # tipo complexo lidos do ambiente. Sem ele, CORS_ORIGINS=a,b estoura na
+    # leitura da variável, antes de qualquer validator rodar.
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
-        """Aceita "a,b" vindo do .env além da lista JSON."""
-        if isinstance(value, str) and not value.strip().startswith("["):
-            return [item.strip() for item in value.split(",") if item.strip()]
+        """Aceita "a,b" e também a lista JSON \'["a","b"]\'."""
+        if isinstance(value, str):
+            text = value.strip()
+            if text.startswith("["):
+                return json.loads(text)
+            return [item.strip() for item in text.split(",") if item.strip()]
         return value
 
     @computed_field  # type: ignore[prop-decorator]

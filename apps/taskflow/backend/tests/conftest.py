@@ -5,6 +5,7 @@ dependência de banco substituída — não exigem um Postgres de pé. A partir 
 fase 1.3 entra uma fixture de banco efêmero de verdade.
 """
 
+import asyncio
 from collections.abc import AsyncIterator
 
 import pytest
@@ -15,13 +16,16 @@ from app.main import create_app
 
 
 class StubSession:
-    """Sessão mínima: registra o que foi executado ou falha sob demanda."""
+    """Sessão mínima: registra o que foi executado, falha ou trava sob demanda."""
 
-    def __init__(self, error: Exception | None = None) -> None:
+    def __init__(self, error: Exception | None = None, hang: bool = False) -> None:
         self.error = error
+        self.hang = hang
         self.executed: list[str] = []
 
     async def execute(self, statement, *args, **kwargs):
+        if self.hang:
+            await asyncio.sleep(3600)
         if self.error is not None:
             raise self.error
         self.executed.append(str(statement))
