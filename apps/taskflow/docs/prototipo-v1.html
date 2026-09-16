@@ -1,0 +1,664 @@
+<title>TaskFlow Protótipo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground: #f4f2ee;
+    --surface: #ffffff;
+    --surface-2: #eeebe4;
+    --ink: #1a1d21;
+    --muted: #6b6f76;
+    --faint: #93969c;
+    --line: #e0dbd3;
+    --accent: #1d4e6f;
+    --accent-soft: #dde8ef;
+    --danger: #b3402f;
+    --danger-soft: #f7e3df;
+    --warn: #8a6111;
+    --warn-soft: #f6ecd8;
+    --ok: #2e6f4e;
+    --ok-soft: #dfeee6;
+    --blocked: #6b4f8a;
+    --blocked-soft: #ebe4f3;
+    --radius: 10px;
+    --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #15181b;
+      --surface: #1d2126;
+      --surface-2: #252a30;
+      --ink: #e8e6e2;
+      --muted: #9aa0a8;
+      --faint: #767c84;
+      --line: #2f353c;
+      --accent: #74a9c9;
+      --accent-soft: #1e3140;
+      --danger: #e08574;
+      --danger-soft: #3b241f;
+      --warn: #d6ab5c;
+      --warn-soft: #362c17;
+      --ok: #73bb95;
+      --ok-soft: #1c3128;
+      --blocked: #b295d0;
+      --blocked-soft: #2c2438;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #15181b;
+    --surface: #1d2126;
+    --surface-2: #252a30;
+    --ink: #e8e6e2;
+    --muted: #9aa0a8;
+    --faint: #767c84;
+    --line: #2f353c;
+    --accent: #74a9c9;
+    --accent-soft: #1e3140;
+    --danger: #e08574;
+    --danger-soft: #3b241f;
+    --warn: #d6ab5c;
+    --warn-soft: #362c17;
+    --ok: #73bb95;
+    --ok-soft: #1c3128;
+    --blocked: #b295d0;
+    --blocked-soft: #2c2438;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding-inline: 16px; }
+
+  /* ---------- cabeçalho ---------- */
+  header.app {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 12px 8px; }
+  .brand { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+  .brand span { color: var(--accent); }
+  .proto-tag {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+  }
+
+  .switchers { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; min-width: 0; }
+  .field label {
+    font-family: var(--font-display); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint);
+  }
+  select {
+    font-family: var(--font-body); font-size: 14px; color: var(--ink);
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; width: 100%;
+  }
+  select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- aviso de escopo ---------- */
+  .scope-note {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--accent-soft); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 11px 13px; margin-block: 14px;
+    font-size: 13px; color: var(--ink);
+  }
+  .scope-note strong { font-family: var(--font-display); font-weight: 600; }
+  .scope-note .mark { color: var(--accent); font-weight: 700; flex: none; }
+
+  /* ---------- filtros ---------- */
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding-block: 4px 14px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; font-family: var(--font-display); font-size: 12px; font-weight: 500;
+    color: var(--muted); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- lista ---------- */
+  .list { display: flex; flex-direction: column; gap: 6px; padding-bottom: 28px; }
+  .row.child + .row.child { margin-top: -2px; }
+
+  .row {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 8px;
+    padding: 10px 11px; align-items: start;
+  }
+  .row.child {
+    margin-left: 18px;
+    position: relative;
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+  /* Trilho de hierarquia: liga a subtarefa ao pai sem custar largura no celular. */
+  .row.child::before {
+    content: '';
+    position: absolute;
+    left: -11px; top: -4px; bottom: -4px;
+    border-left: 1px solid var(--line);
+  }
+  .row.overdue { border-left: 3px solid var(--danger); }
+  .row.due-soon { border-left: 3px solid var(--warn); }
+  .row.done .title { color: var(--muted); text-decoration: line-through; }
+
+  .twisty {
+    background: none; border: none; cursor: pointer; padding: 2px; margin: 0;
+    color: var(--faint); font-size: 11px; line-height: 1; width: 22px; height: 22px;
+  }
+  .twisty:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+  .twisty[data-leaf="true"] { visibility: hidden; }
+
+  .body { min-width: 0; }
+  .title {
+    font-family: var(--font-display); font-weight: 600; font-size: 14.5px;
+    letter-spacing: -0.005em; margin: 0; cursor: pointer; background: none;
+    border: none; padding: 0; color: inherit; text-align: left; width: 100%;
+  }
+  .title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  .orphan-note {
+    font-size: 11px; color: var(--faint); font-style: italic; margin-bottom: 2px;
+  }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }
+
+  .pill {
+    font-family: var(--font-display); font-size: 10.5px; font-weight: 600;
+    letter-spacing: 0.03em; border-radius: 4px; padding: 2px 6px; white-space: nowrap;
+  }
+  .pill.s-nao_iniciada { background: var(--surface-2); color: var(--muted); }
+  .pill.s-em_andamento { background: var(--accent-soft); color: var(--accent); }
+  .pill.s-em_revisao   { background: var(--warn-soft); color: var(--warn); }
+  .pill.s-concluida    { background: var(--ok-soft); color: var(--ok); }
+  .pill.s-bloqueada    { background: var(--blocked-soft); color: var(--blocked); }
+
+  .date { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .date.overdue { color: var(--danger); font-weight: 500; }
+  .date.due-soon { color: var(--warn); font-weight: 500; }
+
+  .type { font-size: 11px; color: var(--faint); }
+
+  .dep {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+  }
+  .dep.unmet { color: var(--danger); border-color: var(--danger); }
+
+  .who { display: flex; gap: 3px; flex: none; }
+  .av {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 10px; font-weight: 700;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  }
+  .av.me { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+
+  .rowside { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .nudge { display: flex; gap: 2px; }
+  .nudge button {
+    width: 22px; height: 20px; padding: 0; line-height: 1; font-size: 10px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px;
+    color: var(--muted); cursor: pointer;
+  }
+  .nudge button:disabled { opacity: 0.3; cursor: default; }
+  .nudge button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .empty {
+    text-align: center; color: var(--muted); font-size: 13.5px;
+    border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 18px;
+  }
+
+  /* ---------- folha de detalhe ---------- */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(12, 14, 16, 0.45);
+    z-index: 40; display: grid; align-items: end; justify-items: center;
+  }
+  .sheet {
+    background: var(--surface); width: 100%; max-width: 720px;
+    border-radius: 14px 14px 0 0; border: 1px solid var(--line); border-bottom: none;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    max-height: 86vh; overflow-y: auto;
+  }
+  .sheet h2 { font-family: var(--font-display); font-size: 17px; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .sheet dl { display: grid; grid-template-columns: 96px 1fr; gap: 7px 12px; margin: 14px 0 0; font-size: 13.5px; }
+  .sheet dt { font-family: var(--font-display); font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); padding-top: 2px; }
+  .sheet dd { margin: 0; }
+  .sheet .notes { font-size: 13.5px; color: var(--muted); }
+  .hist { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
+  .hist time { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+  .sheet-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  button.act {
+    font-family: var(--font-display); font-size: 13px; font-weight: 600;
+    border-radius: 8px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--ink);
+  }
+  button.act.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] button.act.primary, :root:not([data-theme="light"]) button.act.primary { color: #10171c; }
+  button.act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .warnbox {
+    background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius);
+    padding: 12px 13px; margin-top: 14px; font-size: 13px;
+  }
+  .warnbox h3 { font-family: var(--font-display); font-size: 13.5px; margin: 0 0 5px; color: var(--danger); }
+  .warnbox ul { margin: 6px 0 0; padding-left: 18px; }
+
+  .legend {
+    border-top: 1px solid var(--line); margin-top: 8px; padding-block: 18px 34px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .legend h2 { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin: 0 0 8px; }
+  .legend ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet { animation: rise 180ms ease-out; }
+    @keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>
+
+<header class="app">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">Task<span>Flow</span></div>
+      <div class="proto-tag">Protótipo v1 · dados fictícios</div>
+    </div>
+    <div class="switchers">
+      <div class="field">
+        <label for="ws">Área</label>
+        <select id="ws"></select>
+      </div>
+      <div class="field">
+        <label for="who">Ver como</label>
+        <select id="who"></select>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="scope-note">
+    <span class="mark" aria-hidden="true">◆</span>
+    <span id="scope-text"></span>
+  </div>
+
+  <div class="filters" id="filters" role="group" aria-label="Filtrar por status"></div>
+
+  <div class="list" id="list"></div>
+
+  <section class="legend">
+    <h2>O que este protótipo testa</h2>
+    <ul>
+      <li>Troque <strong>Ver como</strong> e veja a lista mudar: é o controle de visibilidade da fase 1.6 funcionando.</li>
+      <li>Tarefas vencidas ganham barra e data vermelhas; a até 3 dias do prazo, âmbar.</li>
+      <li>Setas ▲▼ reordenam dentro do mesmo nível — no app real há também arrastar e soltar.</li>
+      <li>Abra <em>Iniciar escavação</em> e tente concluir: o aviso de dependência com override auditado aparece.</li>
+      <li>O histórico na folha de detalhe só aparece para o admin.</li>
+    </ul>
+  </section>
+</main>
+
+<div id="sheet-host"></div>
+
+<script>
+  const TODAY = new Date(2026, 8, 16); // 16/09/2026
+
+  const USERS = {
+    thiago: { nome: 'Thiago', iniciais: 'TH', papel: 'admin' },
+    marina: { nome: 'Marina', iniciais: 'MA', papel: 'membro' },
+    joao:   { nome: 'João',   iniciais: 'JO', papel: 'membro' },
+    ana:    { nome: 'Ana',    iniciais: 'AN', papel: 'membro' },
+    carlos: { nome: 'Carlos', iniciais: 'CA', papel: 'membro' },
+  };
+
+  // "Quem pode ver as tarefas de quem". Sem transitividade: Marina vê João e Ana,
+  // mas ninguém herda a visão de Marina.
+  const GRANTS = { thiago: [], marina: ['joao', 'ana'], joao: [], ana: [], carlos: [] };
+
+  const WORKSPACES = [
+    { id: 'construtora', nome: 'Construtora' },
+    { id: 'bar', nome: 'Bar' },
+    { id: 'imobiliaria', nome: 'Imobiliária' },
+  ];
+
+  const STATUS = {
+    nao_iniciada: 'Não iniciada',
+    em_andamento: 'Em andamento',
+    em_revisao: 'Em revisão',
+    concluida: 'Concluída',
+    bloqueada: 'Bloqueada',
+  };
+
+  let TASKS = [
+    { id: 't1', ws: 'construtora', pai: null, pos: 1, titulo: 'Obra Rua das Acácias — fundação',
+      status: 'em_andamento', prazo: '2026-10-10', tipo: 'Responsabilidade', resp: ['marina'], criador: 'thiago',
+      deps: [], notas: 'Contrato assinado em julho. Medição mensal todo dia 5.',
+      hist: [['2026-07-02', 'Thiago criou a tarefa'], ['2026-08-11', 'Marina mudou status para Em andamento']] },
+
+    { id: 't2', ws: 'construtora', pai: 't1', pos: 1, titulo: 'Contratar empresa de sondagem',
+      status: 'concluida', prazo: '2026-09-05', tipo: 'Tarefa pontual', resp: ['joao'], criador: 'marina',
+      deps: [], notas: 'Fechado com a Geofund. Laudo entregue.',
+      hist: [['2026-08-12', 'Marina criou a tarefa'], ['2026-09-04', 'João mudou status para Concluída']] },
+
+    { id: 't3', ws: 'construtora', pai: 't1', pos: 2, titulo: 'Aprovar projeto estrutural',
+      status: 'em_revisao', prazo: '2026-09-14', tipo: 'Tarefa pontual', resp: ['marina'], criador: 'marina',
+      deps: ['t2'], notas: 'Calculista pediu mais 3 dias. Cobrar na segunda.',
+      hist: [['2026-08-12', 'Marina criou a tarefa'], ['2026-09-10', 'Marina mudou status para Em revisão']] },
+
+    { id: 't4', ws: 'construtora', pai: 't1', pos: 3, titulo: 'Iniciar escavação',
+      status: 'nao_iniciada', prazo: '2026-09-19', tipo: 'Tarefa pontual', resp: ['ana', 'joao'], criador: 'marina',
+      deps: ['t3'], notas: 'Máquina reservada. Não começar sem o projeto aprovado.',
+      hist: [['2026-08-12', 'Marina criou a tarefa']] },
+
+    { id: 't5', ws: 'construtora', pai: null, pos: 2, titulo: 'Renovar alvará da construtora',
+      status: 'bloqueada', prazo: '2026-09-30', tipo: 'Responsabilidade', resp: ['thiago'], criador: 'thiago',
+      deps: [], notas: 'Prefeitura pediu certidão negativa que ainda não saiu.',
+      hist: [['2026-09-01', 'Thiago criou a tarefa'], ['2026-09-09', 'Thiago mudou status para Bloqueada']] },
+
+    { id: 't6', ws: 'bar', pai: null, pos: 1, titulo: 'Evento de aniversário do bar',
+      status: 'em_andamento', prazo: '2026-10-03', tipo: 'Evento', resp: ['ana'], criador: 'thiago',
+      deps: [], notas: 'Meta: 200 pessoas. Divulgação começa dia 20.',
+      hist: [['2026-08-20', 'Thiago criou a tarefa']] },
+
+    { id: 't7', ws: 'bar', pai: 't6', pos: 1, titulo: 'Fechar atração musical',
+      status: 'em_andamento', prazo: '2026-09-18', tipo: 'Tarefa pontual', resp: ['ana'], criador: 'ana',
+      deps: [], notas: 'Duas bandas em negociação. Decidir até quarta.',
+      hist: [['2026-08-21', 'Ana criou a tarefa']] },
+
+    { id: 't8', ws: 'bar', pai: 't6', pos: 2, titulo: 'Pedido extra de chopp',
+      status: 'nao_iniciada', prazo: '2026-09-25', tipo: 'Tarefa pontual', resp: ['joao'], criador: 'ana',
+      deps: ['t7'], notas: 'Só fechar volume depois de saber o tamanho da atração.',
+      hist: [['2026-08-21', 'Ana criou a tarefa']] },
+
+    { id: 't9', ws: 'bar', pai: null, pos: 2, titulo: 'Inventário mensal de estoque',
+      status: 'nao_iniciada', prazo: '2026-09-17', tipo: 'Responsabilidade', resp: ['joao'], criador: 'thiago',
+      deps: [], notas: 'Contagem sempre na virada do mês, antes da abertura.',
+      hist: [['2026-06-01', 'Thiago criou a tarefa']] },
+
+    { id: 't10', ws: 'imobiliaria', pai: null, pos: 1, titulo: 'Vistoria do apto 402 — Ed. Portal',
+      status: 'em_andamento', prazo: '2026-09-12', tipo: 'Tarefa pontual', resp: ['carlos'], criador: 'thiago',
+      deps: [], notas: 'Inquilino entrega as chaves dia 20. Fotografar tudo.',
+      hist: [['2026-09-02', 'Thiago criou a tarefa']] },
+
+    { id: 't11', ws: 'imobiliaria', pai: null, pos: 2, titulo: 'Renovar contratos que vencem em outubro',
+      status: 'nao_iniciada', prazo: '2026-09-28', tipo: 'Responsabilidade', resp: ['marina'], criador: 'thiago',
+      deps: [], notas: 'Sete contratos. Reajuste pelo IGP-M.',
+      hist: [['2026-09-05', 'Thiago criou a tarefa']] },
+  ];
+
+  let estado = { ws: 'construtora', eu: 'thiago', filtro: 'todos', abertos: new Set(), aberta: null, override: false };
+
+  const porId = (id) => TASKS.find((t) => t.id === id);
+
+  function conjuntoVisivel(eu) {
+    if (USERS[eu].papel === 'admin') return null; // null = vê tudo
+    return new Set([eu, ...GRANTS[eu]]);
+  }
+
+  function taskVisivel(t, eu) {
+    const vis = conjuntoVisivel(eu);
+    if (vis === null) return true;
+    if (t.resp.length === 0) return t.criador === eu;
+    return t.resp.some((r) => vis.has(r)) || t.criador === eu;
+  }
+
+  function diasAte(iso) {
+    const [a, m, d] = iso.split('-').map(Number);
+    return Math.round((new Date(a, m - 1, d) - TODAY) / 86400000);
+  }
+
+  function urgencia(t) {
+    if (t.status === 'concluida') return 'none';
+    const d = diasAte(t.prazo);
+    if (d < 0) return 'overdue';
+    if (d <= 3) return 'due-soon';
+    return 'none';
+  }
+
+  function formatarData(iso) {
+    const [a, m, d] = iso.split('-');
+    return `${d}/${m}/${a.slice(2)}`;
+  }
+
+  function rotuloPrazo(t) {
+    const d = diasAte(t.prazo);
+    if (t.status === 'concluida') return formatarData(t.prazo);
+    if (d < 0) return `${formatarData(t.prazo)} · ${Math.abs(d)}d atrasada`;
+    if (d === 0) return `${formatarData(t.prazo)} · hoje`;
+    if (d <= 3) return `${formatarData(t.prazo)} · em ${d}d`;
+    return formatarData(t.prazo);
+  }
+
+  function depsAbertas(t) {
+    return t.deps.map(porId).filter((d) => d && d.status !== 'concluida');
+  }
+
+  /** Monta a árvore só com o que o usuário pode ver.
+   *  Subtarefa visível cujo pai é restrito sobe para a raiz com uma marca. */
+  function arvoreVisivel() {
+    const daArea = TASKS.filter((t) => t.ws === estado.ws);
+    const visiveis = daArea.filter((t) => taskVisivel(t, estado.eu));
+    const idsVisiveis = new Set(visiveis.map((t) => t.id));
+
+    const filtradas = visiveis.filter((t) => estado.filtro === 'todos' || t.status === estado.filtro);
+    const idsFiltradas = new Set(filtradas.map((t) => t.id));
+
+    const linhas = [];
+    const ordenar = (arr) => arr.sort((a, b) => a.pos - b.pos);
+
+    const raizes = ordenar(filtradas.filter((t) => !t.pai || !idsVisiveis.has(t.pai)));
+    for (const raiz of raizes) {
+      const orfa = Boolean(raiz.pai) && !idsVisiveis.has(raiz.pai);
+      linhas.push({ t: raiz, nivel: 0, orfa });
+      if (!estado.abertos.has(raiz.id)) continue;
+      const filhos = ordenar(filtradas.filter((f) => f.pai === raiz.id));
+      for (const filho of filhos) linhas.push({ t: filho, nivel: 1, orfa: false });
+    }
+    return { linhas, idsVisiveis, idsFiltradas };
+  }
+
+  function temFilhosVisiveis(t, idsFiltradas) {
+    return TASKS.some((f) => f.pai === t.id && idsFiltradas.has(f.id));
+  }
+
+  function el(tag, attrs = {}, ...filhos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (v !== null && v !== false) n.setAttribute(k, v);
+    }
+    for (const f of filhos.flat()) if (f !== null && f !== undefined) n.append(f);
+    return n;
+  }
+
+  function renderCabecalho() {
+    const ws = document.getElementById('ws');
+    ws.innerHTML = '';
+    for (const w of WORKSPACES) ws.append(el('option', { value: w.id, selected: w.id === estado.ws }, w.nome));
+    ws.onchange = () => { estado.ws = ws.value; render(); };
+
+    const who = document.getElementById('who');
+    who.innerHTML = '';
+    for (const [id, u] of Object.entries(USERS)) {
+      const papel = u.papel === 'admin' ? 'admin' : (GRANTS[id].length ? `vê +${GRANTS[id].length}` : 'só as próprias');
+      who.append(el('option', { value: id, selected: id === estado.eu }, `${u.nome} — ${papel}`));
+    }
+    who.onchange = () => { estado.eu = who.value; estado.aberta = null; render(); };
+  }
+
+  function renderAviso() {
+    const eu = USERS[estado.eu];
+    const alvo = document.getElementById('scope-text');
+    alvo.innerHTML = '';
+    if (eu.papel === 'admin') {
+      alvo.append(el('strong', {}, `${eu.nome} é admin. `), 'Vê e edita tudo, em todas as áreas, e enxerga o histórico de cada tarefa.');
+    } else if (GRANTS[estado.eu].length) {
+      const nomes = GRANTS[estado.eu].map((g) => USERS[g].nome).join(' e ');
+      alvo.append(el('strong', {}, `${eu.nome} vê as próprias tarefas e as de ${nomes}. `), 'Nada além disso aparece — nem em lista, nem em busca.');
+    } else {
+      alvo.append(el('strong', {}, `${eu.nome} vê apenas as próprias tarefas. `), 'Tarefas de outras pessoas não existem para esta conta.');
+    }
+  }
+
+  function renderFiltros() {
+    const host = document.getElementById('filters');
+    host.innerHTML = '';
+    const opcoes = [['todos', 'Todas'], ...Object.entries(STATUS)];
+    for (const [valor, rotulo] of opcoes) {
+      host.append(el('button', {
+        class: 'chip', type: 'button', 'aria-pressed': String(estado.filtro === valor),
+        onclick: () => { estado.filtro = valor; render(); },
+      }, rotulo));
+    }
+  }
+
+  function renderLinha({ t, nivel, orfa }, idsFiltradas, irmas) {
+    const urg = urgencia(t);
+    const classes = ['row', nivel === 1 ? 'child' : '', urg === 'overdue' ? 'overdue' : '', urg === 'due-soon' ? 'due-soon' : '', t.status === 'concluida' ? 'done' : ''].filter(Boolean).join(' ');
+
+    const filhos = temFilhosVisiveis(t, idsFiltradas);
+    const aberto = estado.abertos.has(t.id);
+
+    const twisty = el('button', {
+      class: 'twisty', type: 'button', 'data-leaf': String(!filhos),
+      'aria-label': aberto ? 'Recolher subtarefas' : 'Expandir subtarefas',
+      onclick: () => { aberto ? estado.abertos.delete(t.id) : estado.abertos.add(t.id); render(); },
+    }, filhos ? (aberto ? '▼' : '▶') : '•');
+
+    const meta = el('div', { class: 'meta' },
+      el('span', { class: `pill s-${t.status}` }, STATUS[t.status]),
+      el('span', { class: `date ${urg === 'none' ? '' : urg}` }, rotuloPrazo(t)),
+      el('span', { class: 'type' }, t.tipo),
+    );
+
+    for (const depId of t.deps) {
+      const dep = porId(depId);
+      const visivel = dep && taskVisivel(dep, estado.eu);
+      const aberta = dep && dep.status !== 'concluida';
+      meta.append(el('span', { class: `dep ${aberta ? 'unmet' : ''}`, title: visivel ? dep.titulo : 'Fora do seu escopo de visibilidade' },
+        visivel ? `↳ ${dep.titulo.slice(0, 22)}${dep.titulo.length > 22 ? '…' : ''}` : '↳ Tarefa restrita'));
+    }
+
+    const corpo = el('div', { class: 'body' },
+      orfa ? el('div', { class: 'orphan-note' }, 'Subtarefa de uma tarefa restrita') : null,
+      el('button', { class: 'title', type: 'button', onclick: () => { estado.aberta = t.id; estado.override = false; render(); } }, t.titulo),
+      meta,
+    );
+
+    const idx = irmas.indexOf(t.id);
+    const lado = el('div', { class: 'rowside' },
+      el('div', { class: 'who' }, t.resp.map((r) => el('span', { class: `av ${r === estado.eu ? 'me' : ''}`, title: USERS[r].nome }, USERS[r].iniciais))),
+      el('div', { class: 'nudge' },
+        el('button', { type: 'button', 'aria-label': `Subir ${t.titulo}`, disabled: idx <= 0, onclick: () => mover(t, -1, irmas) }, '▲'),
+        el('button', { type: 'button', 'aria-label': `Descer ${t.titulo}`, disabled: idx === irmas.length - 1, onclick: () => mover(t, 1, irmas) }, '▼'),
+      ),
+    );
+
+    return el('div', { class: classes }, twisty, corpo, lado);
+  }
+
+  function mover(t, delta, irmas) {
+    const idx = irmas.indexOf(t.id);
+    const vizinho = porId(irmas[idx + delta]);
+    if (!vizinho) return;
+    const p = t.pos; t.pos = vizinho.pos; vizinho.pos = p;
+    render();
+  }
+
+  function renderLista() {
+    const host = document.getElementById('list');
+    host.innerHTML = '';
+    const { linhas, idsFiltradas } = arvoreVisivel();
+
+    if (!linhas.length) {
+      host.append(el('div', { class: 'empty' }, `Nenhuma tarefa visível para ${USERS[estado.eu].nome} nesta área com o filtro atual.`));
+      return;
+    }
+
+    const irmasDe = (linha) => linhas.filter((o) => o.nivel === linha.nivel && (o.t.pai || null) === (linha.t.pai || null)).map((o) => o.t.id);
+    for (const linha of linhas) host.append(renderLinha(linha, idsFiltradas, irmasDe(linha)));
+  }
+
+  function renderFolha() {
+    const host = document.getElementById('sheet-host');
+    host.innerHTML = '';
+    if (!estado.aberta) return;
+    const t = porId(estado.aberta);
+    if (!t) return;
+
+    const fechar = () => { estado.aberta = null; estado.override = false; render(); };
+    const abertas = depsAbertas(t);
+
+    const dl = el('dl', {},
+      el('dt', {}, 'Status'), el('dd', {}, el('span', { class: `pill s-${t.status}` }, STATUS[t.status])),
+      el('dt', {}, 'Prazo'), el('dd', { class: `date ${urgencia(t) === 'none' ? '' : urgencia(t)}` }, rotuloPrazo(t)),
+      el('dt', {}, 'Tipo'), el('dd', {}, t.tipo),
+      el('dt', {}, 'Responsáveis'), el('dd', {}, t.resp.map((r) => USERS[r].nome).join(', ') || '—'),
+      el('dt', {}, 'Depende de'), el('dd', {}, t.deps.length
+        ? t.deps.map((id) => { const d = porId(id); return taskVisivel(d, estado.eu) ? `${d.titulo} (${STATUS[d.status].toLowerCase()})` : 'Tarefa restrita'; }).join(' · ')
+        : '—'),
+      el('dt', {}, 'Observações'), el('dd', { class: 'notes' }, t.notas),
+    );
+
+    const acoes = el('div', { class: 'sheet-actions' });
+    if (t.status !== 'concluida') {
+      acoes.append(el('button', {
+        class: 'act primary', type: 'button',
+        onclick: () => {
+          if (abertas.length && !estado.override) { estado.override = true; render(); return; }
+          t.hist.push(['16/09/26', `${USERS[estado.eu].nome} mudou status para Concluída${abertas.length ? ' (override de dependência)' : ''}`]);
+          t.status = 'concluida';
+          estado.aberta = null; estado.override = false; render();
+        },
+      }, abertas.length && estado.override ? 'Concluir mesmo assim' : 'Marcar como concluída'));
+    }
+    acoes.append(el('button', { class: 'act', type: 'button', onclick: fechar }, 'Fechar'));
+
+    const sheet = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t.titulo },
+      el('h2', {}, t.titulo),
+      dl,
+      estado.override && abertas.length
+        ? el('div', { class: 'warnbox' },
+            el('h3', {}, 'Esta tarefa tem dependências em aberto'),
+            el('div', {}, 'Você pode concluir mesmo assim — o override fica registrado no histórico com seu nome.'),
+            el('ul', {}, abertas.map((d) => el('li', {}, taskVisivel(d, estado.eu) ? `${d.titulo} — ${STATUS[d.status].toLowerCase()}` : 'Tarefa restrita — não concluída'))))
+        : null,
+      USERS[estado.eu].papel === 'admin'
+        ? el('div', {}, el('dt', { style: 'font-family:var(--font-display);font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-top:16px' }, 'Histórico'),
+            el('ul', { class: 'hist' }, t.hist.map(([quando, o]) => el('li', {}, el('time', {}, quando), ' — ', o))))
+        : null,
+      acoes,
+    );
+
+    host.append(el('div', { class: 'scrim', onclick: (e) => { if (e.target.classList.contains('scrim')) fechar(); } }, sheet));
+  }
+
+  function render() {
+    renderCabecalho();
+    renderAviso();
+    renderFiltros();
+    renderLista();
+    renderFolha();
+  }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && estado.aberta) { estado.aberta = null; estado.override = false; render(); } });
+
+  estado.abertos = new Set(['t1', 't6']);
+  render();
+</script>
